@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Animated, PanResponder, Switch, useColorScheme } from 'react-native';
+import { SafeAreaView, View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Animated, PanResponder, Switch, ImageBackground, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // shortcut: LAN dev server; set to your computer's IP (or a deployed URL) when testing on a phone.
@@ -15,7 +15,7 @@ const genreLabel = (g) => (g === 'scifi' ? 'sci-fi' : g);
 const ThemeCtx = React.createContext(LIGHT);
 const useT = () => React.useContext(ThemeCtx);
 
-function Swipeable({ movie, platform, onSwipe }) {
+function Swipeable({ movie, onSwipe }) {
   const t = useT();
   const pan = useRef(new Animated.ValueXY()).current;
   const resp = useRef(PanResponder.create({
@@ -32,7 +32,8 @@ function Swipeable({ movie, platform, onSwipe }) {
       {...resp.panHandlers}
       style={[s.card, { backgroundColor: `hsl(${hue}, 55%, 28%)` }, { transform: [{ translateX: pan.x }, { rotate: pan.x.interpolate({ inputRange: [-200, 200], outputRange: ['-10deg', '10deg'] }) }] }]}
     >
-      <Text style={s.pill}>{PLATFORMS[platform]}</Text>
+      {movie.poster && <ImageBackground source={{ uri: movie.poster }} style={StyleSheet.absoluteFill} resizeMode="cover" />}
+      <View style={s.shade} />
       <Text style={s.title}>{movie.title}</Text>
       <Text style={s.sub}>{movie.year} · {movie.genres.map(genreLabel).join(', ')}</Text>
     </Animated.View>
@@ -130,7 +131,7 @@ export default function App() {
     body = (
       <View style={st.pad}>
         <View style={st.track}><View style={[st.bar, { width: `${(idx / state.deck.length) * 100}%` }]} /></View>
-        <Swipeable key={state.deck[idx].id} movie={state.deck[idx]} platform={state.platform} onSwipe={swipe} />
+        <Swipeable key={state.deck[idx].id} movie={state.deck[idx]} onSwipe={swipe} />
         <View style={st.actions}>
           <Btn t={t} ghost label="Pass" onPress={() => swipe(false)} />
           <Btn t={t} label="Like" onPress={() => swipe(true)} />
@@ -169,8 +170,8 @@ const Chip = ({ t, label, on, onPress }) => (
 const s = StyleSheet.create({
   btn: { flex: 1, padding: 15, borderRadius: 12, alignItems: 'center', marginTop: 8 },
   chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  card: { height: 380, borderRadius: 24, justifyContent: 'flex-end', padding: 28 },
-  pill: { position: 'absolute', top: 20, left: 20, color: '#fff', backgroundColor: 'rgba(0,0,0,.35)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, overflow: 'hidden', fontSize: 13 },
+  card: { height: 460, borderRadius: 24, justifyContent: 'flex-end', padding: 28, overflow: 'hidden' },
+  shade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,.35)' },
   title: { color: '#fff', fontSize: 34, fontWeight: '800', letterSpacing: -0.5 },
   sub: { color: 'rgba(255,255,255,.85)', marginTop: 8, textTransform: 'capitalize' },
 });

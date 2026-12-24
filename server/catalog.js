@@ -1,5 +1,7 @@
 // Mock catalog. shortcut: swap for TMDB discover + watch-providers API when moving past prototype.
 const t = (id, title, type, year, genres, platforms) => ({ id, title, type, year, genres, platforms });
+const posters = require('./posters.json');
+const withPoster = (m) => ({ ...m, poster: posters[m.id] });
 module.exports = [
   t(1, 'The Matrix', 'movie', 1999, ['scifi', 'action'], ['max', 'netflix']),
   t(2, 'Inception', 'movie', 2010, ['scifi', 'thriller'], ['netflix', 'max']),
@@ -21,4 +23,4 @@ module.exports = [
   t(18, 'The Bear', 'tv', 2022, ['drama', 'comedy'], ['hulu', 'disney']),
   t(19, 'Arcane', 'tv', 2021, ['animation', 'action'], ['netflix']),
   t(20, 'True Detective', 'tv', 2014, ['crime', 'mystery'], ['max']),
-];
+].map(withPoster);
