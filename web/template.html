@@ -23,19 +23,19 @@ input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .btn{width:100%;font:inherit;font-weight:700;padding:15px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-text);cursor:pointer;margin-top:20px}
 .btn:active{transform:scale(.98)}.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);margin-top:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;text-transform:capitalize}
+.chip{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
 .code{display:inline-block;font:700 28px ui-monospace,Consolas,monospace;letter-spacing:.2em;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:8px 16px;margin:4px 0 12px}
 .people{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.people span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
 .progress{height:4px;background:var(--line);border-radius:2px;margin:8px 0 16px;overflow:hidden}.progress div{height:100%;background:var(--accent);transition:width .2s}
 .card{height:380px;border-radius:24px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;box-shadow:var(--shadow);touch-action:none;user-select:none;cursor:grab;position:relative;overflow:hidden}
 .card .pill{position:absolute;top:20px;left:20px;background:rgba(0,0,0,.35);padding:4px 12px;border-radius:999px;font-size:13px;text-transform:capitalize}
-.card b{font-size:34px;line-height:1.1;letter-spacing:-.03em}.card span{opacity:.85;margin-top:8px;text-transform:capitalize}
+.card b{font-size:34px;line-height:1.1;letter-spacing:-.03em}.card span{opacity:.85;margin-top:8px}
 .stamp{position:absolute;top:22px;right:20px;font-weight:800;border:3px solid;border-radius:8px;padding:2px 10px;opacity:0;transform:rotate(8deg)}
 .actions{display:flex;gap:12px;margin-top:20px}.actions .btn{margin-top:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
-.row .btn{width:auto;margin:0;padding:8px 14px;font-size:14px}
-.empty{text-align:center;padding:60px 0;color:var(--muted)}
+.row .btn{width:auto;margin:0;padding:8px 14px;font-size:14px;background:none;color:var(--accent);border:1px solid var(--accent)}.row .btn:disabled{color:var(--muted);border-color:var(--line)}
+.empty{text-align:center;padding:60px 0}.empty h1{color:var(--text)}
 </style></head><body><main><header><div class="brand">Reel<i>Match</i></div>
 <button class="toggle" id="theme" role="switch" aria-label="Dark mode"><span>Dark mode</span><span class="switch"></span></button></header>
 <div id="app"></div></main>
@@ -56,6 +56,7 @@ function apply(m){
  if(m.t==='hi'){member(m.from,m.name);if(m.from!==id)send({t:'hi_back',name:S.members[id].name,to:m.from,platform,mtype,started:S.started})}
  else if(m.t==='hi_back'&&m.to===id)member(m.from,m.name);
  else if(m.t==='start'){platform=m.platform;mtype=m.mtype;S.started=true;S.deck=CAT.filter(x=>x.type===mtype&&x.platforms.includes(platform)&&!S.watched.includes(x.id));idx=0;for(const k in S.members)Object.assign(S.members[k],{likes:[],done:!S.deck.length})}
+ else if(m.t==='reset'){S.started=false;idx=0}
  else if(m.t==='swipe'){const x=S.members[m.from];if(!x)return;if(m.like)x.likes.push(m.movieId);if(m.last)x.done=true}
  render()}
 function results(){const ms=Object.values(S.members);
@@ -71,7 +72,7 @@ function render(){const A=document.getElementById('app');
  if(!ch){A.innerHTML=`<h1>Pick a movie night together</h1><p>Join a lobby, swipe on titles, and see what everyone liked. Open a second tab to try it as another person.</p><input id="n" placeholder="Your name" autocomplete="off"><input id="c" placeholder="Lobby code (leave blank to start one)" autocapitalize="characters"><button class="btn" onclick="join()">Join lobby</button>`;return}
  if(!S.started){A.innerHTML=`<h1>Lobby</h1><p>Share this code with your group.</p><div class="code">${code}</div><div class="people">${Object.values(S.members).map(x=>`<span>${esc(x.name)}</span>`).join('')}</div><h2>Platform</h2><div class="chips">${chips(PLAT,platform,'platform')}</div><h2>Watching</h2><div class="chips">${chips({movie:'Movies',tv:'TV shows'},mtype,'mtype')}</div><button class="btn" onclick="send({t:'start',platform,mtype})">Start swiping</button>`;return}
  const r=results(),ms=Object.values(S.members);
- if(r.all){A.innerHTML=`<h1>${r.matches.length?'You all liked':'No match this time'}</h1>${r.matches.length?r.matches.map(m=>`<div class="row"><div><b>${m.title}</b><br><small style="color:var(--muted)">${m.year}</small></div><button class="btn" onclick="watched(${m.id})">Mark as watched</button></div>`).join(''):'<p>Nobody agreed on a title. Try another platform or start over.</p>'}${r.recs.length?`<h2>Also worth a look</h2>${r.recs.map(m=>`<div class="row"><span>${m.title}</span><small style="color:var(--muted)">${m.year}</small></div>`).join('')}`:''}`;return}
+ if(r.all){A.innerHTML=`<h1>${r.matches.length?'You all liked':'No match this time'}</h1>${r.matches.length?r.matches.map(m=>`<div class="row"><div><b>${m.title}</b><br><small style="color:var(--muted)">${m.year}</small></div><button class="btn" onclick="watched(${m.id})">Mark as watched</button></div>`).join(''):'<p>Nobody agreed on a title. Try another platform or start over.</p>'}${r.recs.length?`<h2>Also worth a look</h2>${r.recs.map(m=>`<div class="row"><span>${m.title}</span><small style="color:var(--muted)">${m.year}</small></div>`).join('')}`:''}<button class="btn ghost" style="margin-top:20px" onclick="send({t:'reset'})">Back to lobby</button>`;return}
  if(idx>=S.deck.length){A.innerHTML=`<div class="empty"><h1>Done</h1><p>Waiting for the others (${ms.filter(x=>x.done).length} of ${ms.length} finished)</p></div>`;return}
  const m=S.deck[idx],h=HUE[m.genres[0]]||220;
  A.innerHTML=`<div class="progress"><div style="width:${idx/S.deck.length*100}%"></div></div><div class="card" id="card" style="background:linear-gradient(160deg,hsl(${h} 55% 38%),hsl(${(h+50)%360} 60% 18%))"><div class="pill">${PLAT[platform]}</div><div class="stamp" id="sl" style="color:#7dffb0">LIKE</div><div class="stamp" id="sn" style="color:#ff8a8f;left:20px;right:auto;transform:rotate(-8deg)">NOPE</div><b>${m.title}</b><span>${m.year} · ${m.genres.map(g=>g==="scifi"?"sci-fi":g).join(", ")}</span></div><div class="actions"><button class="btn ghost" onclick="swipe(false)">Pass</button><button class="btn" onclick="swipe(true)">Like</button></div>`;
