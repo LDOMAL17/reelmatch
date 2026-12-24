@@ -1,37 +1,86 @@
-<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>ReelMatch</title>
-<style>body{font-family:system-ui;max-width:420px;margin:0 auto;padding:20px;background:#fafafa}h1{font-size:32px;margin:8px 0}button,input{font-size:16px;padding:12px;border-radius:10px;border:1px solid #ccc;margin:4px 0;width:100%;box-sizing:border-box}
-button{background:#e63946;color:#fff;border:0;font-weight:700;cursor:pointer}.chip{display:inline-block;width:auto;background:#fff;color:#000;border:1px solid #999;border-radius:16px;padding:6px 12px;margin:3px}.chip.on{background:#e63946;color:#fff;border-color:#e63946}
-.card{height:320px;border-radius:16px;background:#1d3557;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:16px 0;touch-action:none;user-select:none;cursor:grab}.card b{font-size:28px}.card span{color:#a8dadc;margin-top:8px}.row{display:flex;gap:8px}</style></head><body><div id=app></div>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReelMatch</title>
+<meta name="claude:search" content="ReelMatch is a group movie-night picker. People join a lobby with a code, choose a streaming platform and movies or TV, swipe cards left or right, and see the titles everyone liked. It has a light and dark theme switch. Similar to Tinder for movies.">
+<style>
+:root{--bg:#f6f5f2;--surface:#fff;--text:#16181d;--muted:#6a6f7a;--line:#e3e1dc;--accent:#e5484d;--accent-text:#fff;--shadow:0 10px 30px rgba(20,24,35,.12)}
+[data-theme=dark]{--bg:#0f1115;--surface:#1a1d24;--text:#f1f2f4;--muted:#9aa0ab;--line:#2a2e37;--accent:#ff5c61;--accent-text:#1a0507;--shadow:0 10px 30px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .2s,color .2s}
+main{max-width:420px;margin:0 auto;padding:0 20px 40px;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0 12px}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.02em}.brand i{color:var(--accent);font-style:normal}
+.toggle{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:4px}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+[data-theme=dark] .switch{background:var(--accent)}[data-theme=dark] .switch::after{transform:translateX(18px)}
+h1{font-size:30px;line-height:1.15;letter-spacing:-.03em;margin:24px 0 8px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:24px 0 8px;font-weight:600}
+p{color:var(--muted);margin:0 0 16px}
+input{width:100%;font:inherit;padding:14px 16px;margin-bottom:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text)}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{width:100%;font:inherit;font-weight:700;padding:15px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-text);cursor:pointer;margin-top:20px}
+.btn:active{transform:scale(.98)}.btn.ghost{background:var(--surface);color:var(--text);border:1px solid var(--line);margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;text-transform:capitalize}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
+.code{display:inline-block;font:700 28px ui-monospace,Consolas,monospace;letter-spacing:.2em;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:8px 16px;margin:4px 0 12px}
+.people{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.people span{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.progress{height:4px;background:var(--line);border-radius:2px;margin:8px 0 16px;overflow:hidden}.progress div{height:100%;background:var(--accent);transition:width .2s}
+.card{height:380px;border-radius:24px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;box-shadow:var(--shadow);touch-action:none;user-select:none;cursor:grab;position:relative;overflow:hidden}
+.card .pill{position:absolute;top:20px;left:20px;background:rgba(0,0,0,.35);padding:4px 12px;border-radius:999px;font-size:13px;text-transform:capitalize}
+.card b{font-size:34px;line-height:1.1;letter-spacing:-.03em}.card span{opacity:.85;margin-top:8px;text-transform:capitalize}
+.stamp{position:absolute;top:22px;right:20px;font-weight:800;border:3px solid;border-radius:8px;padding:2px 10px;opacity:0;transform:rotate(8deg)}
+.actions{display:flex;gap:12px;margin-top:20px}.actions .btn{margin-top:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+.row .btn{width:auto;margin:0;padding:8px 14px;font-size:14px}
+.empty{text-align:center;padding:60px 0;color:var(--muted)}
+</style></head><body><main><header><div class="brand">Reel<i>Match</i></div>
+<button class="toggle" id="theme" role="switch" aria-label="Dark mode"><span>Dark mode</span><span class="switch"></span></button></header>
+<div id="app"></div></main>
 <script>
 const CAT=[{"id":1,"title":"The Matrix","type":"movie","year":1999,"genres":["scifi","action"],"platforms":["max","netflix"]},{"id":2,"title":"Inception","type":"movie","year":2010,"genres":["scifi","thriller"],"platforms":["netflix","max"]},{"id":3,"title":"Parasite","type":"movie","year":2019,"genres":["thriller","drama"],"platforms":["hulu","max"]},{"id":4,"title":"Spider-Verse","type":"movie","year":2018,"genres":["animation","action"],"platforms":["netflix","disney"]},{"id":5,"title":"Knives Out","type":"movie","year":2019,"genres":["mystery","comedy"],"platforms":["netflix","prime"]},{"id":6,"title":"Mad Max: Fury Road","type":"movie","year":2015,"genres":["action","scifi"],"platforms":["max","prime"]},{"id":7,"title":"Superbad","type":"movie","year":2007,"genres":["comedy"],"platforms":["netflix","prime"]},{"id":8,"title":"Get Out","type":"movie","year":2017,"genres":["horror","thriller"],"platforms":["prime","hulu"]},{"id":9,"title":"Coco","type":"movie","year":2017,"genres":["animation","family"],"platforms":["disney"]},{"id":10,"title":"La La Land","type":"movie","year":2016,"genres":["romance","drama"],"platforms":["prime","hulu"]},{"id":11,"title":"Breaking Bad","type":"tv","year":2008,"genres":["crime","drama"],"platforms":["netflix"]},{"id":12,"title":"Stranger Things","type":"tv","year":2016,"genres":["scifi","horror"],"platforms":["netflix"]},{"id":13,"title":"The Office","type":"tv","year":2005,"genres":["comedy"],"platforms":["prime","netflix"]},{"id":14,"title":"Severance","type":"tv","year":2022,"genres":["scifi","thriller"],"platforms":["apple"]},{"id":15,"title":"Ted Lasso","type":"tv","year":2020,"genres":["comedy","drama"],"platforms":["apple"]},{"id":16,"title":"The Mandalorian","type":"tv","year":2019,"genres":["scifi","action"],"platforms":["disney"]},{"id":17,"title":"Succession","type":"tv","year":2018,"genres":["drama"],"platforms":["max"]},{"id":18,"title":"The Bear","type":"tv","year":2022,"genres":["drama","comedy"],"platforms":["hulu","disney"]},{"id":19,"title":"Arcane","type":"tv","year":2021,"genres":["animation","action"],"platforms":["netflix"]},{"id":20,"title":"True Detective","type":"tv","year":2014,"genres":["crime","mystery"],"platforms":["max"]}];
-const PLAT=['netflix','hulu','max','disney','prime','apple'];
+const PLAT={netflix:'Netflix',hulu:'Hulu',max:'Max',disney:'Disney+',prime:'Prime Video',apple:'Apple TV+'};
+const HUE={scifi:215,action:8,thriller:265,drama:340,animation:160,comedy:42,mystery:285,horror:350,family:130,romance:320,crime:25};
 const id=Math.random().toString(36).slice(2);let ch,code,name,idx=0,platform='netflix',mtype='movie';
-let S={members:{},started:false,deck:[],watched:JSON.parse(localStorage.watched||'[]')};
-const me=()=>S.members[id];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let S={members:{},started:false,deck:[],watched:store.get('watched',[])};
+// theme: saved choice, else the system setting
+const setTheme=t=>{document.documentElement.dataset.theme=t;document.getElementById('theme').setAttribute('aria-checked',t==='dark')};
+setTheme(store.get('theme',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+document.getElementById('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';store.set('theme',t);setTheme(t)};
 const send=m=>{ch.postMessage({...m,from:id});apply({...m,from:id})};
+const member=(k,n)=>S.members[k]=S.members[k]||{name:n,likes:[],done:false};
 function apply(m){
- if(m.t==='hi'){S.members[m.from]=S.members[m.from]||{name:m.name,likes:[],done:false};if(m.from!==id)send({t:'hi_back',name:me().name,to:m.from,started:S.started,platform,mtype});}
- else if(m.t==='hi_back'&&m.to===id){S.members[m.from]=S.members[m.from]||{name:m.name,likes:[],done:false};}
- else if(m.t==='start'){platform=m.platform;mtype=m.mtype;S.started=true;S.deck=CAT.filter(x=>x.type===mtype&&x.platforms.includes(platform)&&!S.watched.includes(x.id));idx=0;for(const k in S.members){S.members[k].likes=[];S.members[k].done=!S.deck.length}}
+ if(m.t==='hi'){member(m.from,m.name);if(m.from!==id)send({t:'hi_back',name:S.members[id].name,to:m.from,platform,mtype,started:S.started})}
+ else if(m.t==='hi_back'&&m.to===id)member(m.from,m.name);
+ else if(m.t==='start'){platform=m.platform;mtype=m.mtype;S.started=true;S.deck=CAT.filter(x=>x.type===mtype&&x.platforms.includes(platform)&&!S.watched.includes(x.id));idx=0;for(const k in S.members)Object.assign(S.members[k],{likes:[],done:!S.deck.length})}
  else if(m.t==='swipe'){const x=S.members[m.from];if(!x)return;if(m.like)x.likes.push(m.movieId);if(m.last)x.done=true}
  render()}
-function results(){const ms=Object.values(S.members);const all=ms.length&&ms.every(x=>x.done);
+function results(){const ms=Object.values(S.members);
  const matches=S.deck.filter(d=>ms.every(x=>x.likes.includes(d.id)));
  const taste=ms.map(x=>{const g={};x.likes.forEach(l=>CAT.find(c=>c.id===l).genres.forEach(e=>g[e]=(g[e]||0)+1));return g});
  const sc=d=>Math.min(...taste.map(g=>d.genres.reduce((n,e)=>n+(g[e]||0),0)));
  const recs=S.deck.filter(d=>!matches.includes(d)).map(d=>[d,sc(d)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
- return{all,matches,recs}}
-function join(){name=document.getElementById('n').value||'Guest';code=(document.getElementById('c').value||Math.random().toString(36).slice(2,6)).toUpperCase();
+ return{all:ms.length>0&&ms.every(x=>x.done),matches,recs}}
+function join(){name=document.getElementById('n').value.trim()||'Guest';code=(document.getElementById('c').value.trim()||Math.random().toString(36).slice(2,6)).toUpperCase();
  ch=new BroadcastChannel('reelmatch-'+code);ch.onmessage=e=>apply(e.data);send({t:'hi',name})}
+const chips=(obj,cur,set)=>Object.entries(obj).map(([k,v])=>`<button class="chip ${k===cur?'on':''}" onclick="${set}='${k}';render()">${v}</button>`).join('');
 function render(){const A=document.getElementById('app');
- if(!ch){A.innerHTML='<h1>ReelMatch</h1><p>Open this page in two tabs to be two people.</p><input id=n placeholder="Your name"><input id=c placeholder="Lobby code (blank = new)"><button onclick=join()>Join lobby</button>';return}
- if(!S.started){A.innerHTML='<h1>Lobby '+code+'</h1><p>'+Object.values(S.members).map(x=>x.name).join(', ')+'</p><h3>Platform</h3>'+PLAT.map(p=>'<button class="chip '+(p===platform?'on':'')+'" onclick="platform=\''+p+'\';render()">'+p+'</button>').join('')+'<h3>Watching</h3>'+['movie','tv'].map(t=>'<button class="chip '+(t===mtype?'on':'')+'" onclick="mtype=\''+t+'\';render()">'+t+'</button>').join('')+'<button onclick="send({t:\'start\',platform,mtype})">Start swiping</button>';return}
- const r=results();
- if(r.all||false){A.innerHTML='<h1>'+(r.matches.length?'It\u2019s a match!':'No unanimous pick')+'</h1>'+r.matches.map(m=>'<h3>'+m.title+'</h3><button onclick="watched('+m.id+')">We watched it</button>').join('')+'<h3>Others everyone might like</h3>'+r.recs.map(m=>'<div>\u2022 '+m.title+'</div>').join('');return}
- if(idx>=S.deck.length){const ms=Object.values(S.members);A.innerHTML='<h3>Waiting for the others\u2026 ('+ms.filter(x=>x.done).length+'/'+ms.length+')</h3>';return}
- const m=S.deck[idx];A.innerHTML='<div class=card id=card><b>'+m.title+'</b><span>'+m.year+' \u00b7 '+m.genres.join(', ')+'</span></div><div class=row><button onclick=swipe(false)>\u2715 Nope</button><button onclick=swipe(true)>\u2665 Like</button></div>';
- const c=document.getElementById('card');let x0=null;c.onpointerdown=e=>{x0=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(x0!==null)c.style.transform='translateX('+(e.clientX-x0)+'px) rotate('+(e.clientX-x0)/20+'deg)'};c.onpointerup=e=>{const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>100)swipe(dx>0);else c.style.transform=''}}
+ if(!ch){A.innerHTML=`<h1>Pick a movie night together</h1><p>Join a lobby, swipe on titles, and see what everyone liked. Open a second tab to try it as another person.</p><input id="n" placeholder="Your name" autocomplete="off"><input id="c" placeholder="Lobby code (leave blank to start one)" autocapitalize="characters"><button class="btn" onclick="join()">Join lobby</button>`;return}
+ if(!S.started){A.innerHTML=`<h1>Lobby</h1><p>Share this code with your group.</p><div class="code">${code}</div><div class="people">${Object.values(S.members).map(x=>`<span>${esc(x.name)}</span>`).join('')}</div><h2>Platform</h2><div class="chips">${chips(PLAT,platform,'platform')}</div><h2>Watching</h2><div class="chips">${chips({movie:'Movies',tv:'TV shows'},mtype,'mtype')}</div><button class="btn" onclick="send({t:'start',platform,mtype})">Start swiping</button>`;return}
+ const r=results(),ms=Object.values(S.members);
+ if(r.all){A.innerHTML=`<h1>${r.matches.length?'You all liked':'No match this time'}</h1>${r.matches.length?r.matches.map(m=>`<div class="row"><div><b>${m.title}</b><br><small style="color:var(--muted)">${m.year}</small></div><button class="btn" onclick="watched(${m.id})">Mark as watched</button></div>`).join(''):'<p>Nobody agreed on a title. Try another platform or start over.</p>'}${r.recs.length?`<h2>Also worth a look</h2>${r.recs.map(m=>`<div class="row"><span>${m.title}</span><small style="color:var(--muted)">${m.year}</small></div>`).join('')}`:''}`;return}
+ if(idx>=S.deck.length){A.innerHTML=`<div class="empty"><h1>Done</h1><p>Waiting for the others (${ms.filter(x=>x.done).length} of ${ms.length} finished)</p></div>`;return}
+ const m=S.deck[idx],h=HUE[m.genres[0]]||220;
+ A.innerHTML=`<div class="progress"><div style="width:${idx/S.deck.length*100}%"></div></div><div class="card" id="card" style="background:linear-gradient(160deg,hsl(${h} 55% 38%),hsl(${(h+50)%360} 60% 18%))"><div class="pill">${PLAT[platform]}</div><div class="stamp" id="sl" style="color:#7dffb0">LIKE</div><div class="stamp" id="sn" style="color:#ff8a8f;left:20px;right:auto;transform:rotate(-8deg)">NOPE</div><b>${m.title}</b><span>${m.year} · ${m.genres.map(g=>g==="scifi"?"sci-fi":g).join(", ")}</span></div><div class="actions"><button class="btn ghost" onclick="swipe(false)">Pass</button><button class="btn" onclick="swipe(true)">Like</button></div>`;
+ const c=document.getElementById('card'),L=document.getElementById('sl'),N=document.getElementById('sn');let x0=null;
+ c.onpointerdown=e=>{x0=e.clientX;c.setPointerCapture(e.pointerId);c.style.cursor='grabbing'};
+ c.onpointermove=e=>{if(x0===null)return;const d=e.clientX-x0;c.style.transform=`translateX(${d}px) rotate(${d/20}deg)`;L.style.opacity=Math.max(0,d/100);N.style.opacity=Math.max(0,-d/100)};
+ c.onpointerup=e=>{const d=e.clientX-x0;x0=null;if(Math.abs(d)>100)swipe(d>0);else{c.style.transform='';L.style.opacity=N.style.opacity=0}}}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function swipe(like){const m=S.deck[idx];idx++;send({t:'swipe',movieId:m.id,like,last:idx===S.deck.length})}
-function watched(i){S.watched.push(i);localStorage.watched=JSON.stringify(S.watched);alert('Saved. It will be skipped next time.')}
+function watched(i){S.watched.push(i);store.set('watched',S.watched);event.target.textContent='Saved';event.target.disabled=true}
 render();
 </script></body></html>
