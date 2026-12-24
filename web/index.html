@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>ReelMatch</title>
+<style>body{font-family:system-ui;max-width:420px;margin:0 auto;padding:20px;background:#fafafa}h1{font-size:32px;margin:8px 0}button,input{font-size:16px;padding:12px;border-radius:10px;border:1px solid #ccc;margin:4px 0;width:100%;box-sizing:border-box}
+button{background:#e63946;color:#fff;border:0;font-weight:700;cursor:pointer}.chip{display:inline-block;width:auto;background:#fff;color:#000;border:1px solid #999;border-radius:16px;padding:6px 12px;margin:3px}.chip.on{background:#e63946;color:#fff;border-color:#e63946}
+.card{height:320px;border-radius:16px;background:#1d3557;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:16px 0;touch-action:none;user-select:none;cursor:grab}.card b{font-size:28px}.card span{color:#a8dadc;margin-top:8px}.row{display:flex;gap:8px}</style></head><body><div id=app></div>
+<script>
+const CAT=[{"id":1,"title":"The Matrix","type":"movie","year":1999,"genres":["scifi","action"],"platforms":["max","netflix"]},{"id":2,"title":"Inception","type":"movie","year":2010,"genres":["scifi","thriller"],"platforms":["netflix","max"]},{"id":3,"title":"Parasite","type":"movie","year":2019,"genres":["thriller","drama"],"platforms":["hulu","max"]},{"id":4,"title":"Spider-Verse","type":"movie","year":2018,"genres":["animation","action"],"platforms":["netflix","disney"]},{"id":5,"title":"Knives Out","type":"movie","year":2019,"genres":["mystery","comedy"],"platforms":["netflix","prime"]},{"id":6,"title":"Mad Max: Fury Road","type":"movie","year":2015,"genres":["action","scifi"],"platforms":["max","prime"]},{"id":7,"title":"Superbad","type":"movie","year":2007,"genres":["comedy"],"platforms":["netflix","prime"]},{"id":8,"title":"Get Out","type":"movie","year":2017,"genres":["horror","thriller"],"platforms":["prime","hulu"]},{"id":9,"title":"Coco","type":"movie","year":2017,"genres":["animation","family"],"platforms":["disney"]},{"id":10,"title":"La La Land","type":"movie","year":2016,"genres":["romance","drama"],"platforms":["prime","hulu"]},{"id":11,"title":"Breaking Bad","type":"tv","year":2008,"genres":["crime","drama"],"platforms":["netflix"]},{"id":12,"title":"Stranger Things","type":"tv","year":2016,"genres":["scifi","horror"],"platforms":["netflix"]},{"id":13,"title":"The Office","type":"tv","year":2005,"genres":["comedy"],"platforms":["prime","netflix"]},{"id":14,"title":"Severance","type":"tv","year":2022,"genres":["scifi","thriller"],"platforms":["apple"]},{"id":15,"title":"Ted Lasso","type":"tv","year":2020,"genres":["comedy","drama"],"platforms":["apple"]},{"id":16,"title":"The Mandalorian","type":"tv","year":2019,"genres":["scifi","action"],"platforms":["disney"]},{"id":17,"title":"Succession","type":"tv","year":2018,"genres":["drama"],"platforms":["max"]},{"id":18,"title":"The Bear","type":"tv","year":2022,"genres":["drama","comedy"],"platforms":["hulu","disney"]},{"id":19,"title":"Arcane","type":"tv","year":2021,"genres":["animation","action"],"platforms":["netflix"]},{"id":20,"title":"True Detective","type":"tv","year":2014,"genres":["crime","mystery"],"platforms":["max"]}];
+const PLAT=['netflix','hulu','max','disney','prime','apple'];
+const id=Math.random().toString(36).slice(2);let ch,code,name,idx=0,platform='netflix',mtype='movie';
+let S={members:{},started:false,deck:[],watched:JSON.parse(localStorage.watched||'[]')};
+const me=()=>S.members[id];
+const send=m=>{ch.postMessage({...m,from:id});apply({...m,from:id})};
+function apply(m){
+ if(m.t==='hi'){S.members[m.from]=S.members[m.from]||{name:m.name,likes:[],done:false};if(m.from!==id)send({t:'hi_back',name:me().name,to:m.from,started:S.started,platform,mtype});}
+ else if(m.t==='hi_back'&&m.to===id){S.members[m.from]=S.members[m.from]||{name:m.name,likes:[],done:false};}
+ else if(m.t==='start'){platform=m.platform;mtype=m.mtype;S.started=true;S.deck=CAT.filter(x=>x.type===mtype&&x.platforms.includes(platform)&&!S.watched.includes(x.id));idx=0;for(const k in S.members){S.members[k].likes=[];S.members[k].done=!S.deck.length}}
+ else if(m.t==='swipe'){const x=S.members[m.from];if(!x)return;if(m.like)x.likes.push(m.movieId);if(m.last)x.done=true}
+ render()}
+function results(){const ms=Object.values(S.members);const all=ms.length&&ms.every(x=>x.done);
+ const matches=S.deck.filter(d=>ms.every(x=>x.likes.includes(d.id)));
+ const taste=ms.map(x=>{const g={};x.likes.forEach(l=>CAT.find(c=>c.id===l).genres.forEach(e=>g[e]=(g[e]||0)+1));return g});
+ const sc=d=>Math.min(...taste.map(g=>d.genres.reduce((n,e)=>n+(g[e]||0),0)));
+ const recs=S.deck.filter(d=>!matches.includes(d)).map(d=>[d,sc(d)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+ return{all,matches,recs}}
+function join(){name=document.getElementById('n').value||'Guest';code=(document.getElementById('c').value||Math.random().toString(36).slice(2,6)).toUpperCase();
+ ch=new BroadcastChannel('reelmatch-'+code);ch.onmessage=e=>apply(e.data);send({t:'hi',name})}
+function render(){const A=document.getElementById('app');
+ if(!ch){A.innerHTML='<h1>ReelMatch</h1><p>Open this page in two tabs to be two people.</p><input id=n placeholder="Your name"><input id=c placeholder="Lobby code (blank = new)"><button onclick=join()>Join lobby</button>';return}
+ if(!S.started){A.innerHTML='<h1>Lobby '+code+'</h1><p>'+Object.values(S.members).map(x=>x.name).join(', ')+'</p><h3>Platform</h3>'+PLAT.map(p=>'<button class="chip '+(p===platform?'on':'')+'" onclick="platform=\''+p+'\';render()">'+p+'</button>').join('')+'<h3>Watching</h3>'+['movie','tv'].map(t=>'<button class="chip '+(t===mtype?'on':'')+'" onclick="mtype=\''+t+'\';render()">'+t+'</button>').join('')+'<button onclick="send({t:\'start\',platform,mtype})">Start swiping</button>';return}
+ const r=results();
+ if(r.all||false){A.innerHTML='<h1>'+(r.matches.length?'It\u2019s a match!':'No unanimous pick')+'</h1>'+r.matches.map(m=>'<h3>'+m.title+'</h3><button onclick="watched('+m.id+')">We watched it</button>').join('')+'<h3>Others everyone might like</h3>'+r.recs.map(m=>'<div>\u2022 '+m.title+'</div>').join('');return}
+ if(idx>=S.deck.length){const ms=Object.values(S.members);A.innerHTML='<h3>Waiting for the others\u2026 ('+ms.filter(x=>x.done).length+'/'+ms.length+')</h3>';return}
+ const m=S.deck[idx];A.innerHTML='<div class=card id=card><b>'+m.title+'</b><span>'+m.year+' \u00b7 '+m.genres.join(', ')+'</span></div><div class=row><button onclick=swipe(false)>\u2715 Nope</button><button onclick=swipe(true)>\u2665 Like</button></div>';
+ const c=document.getElementById('card');let x0=null;c.onpointerdown=e=>{x0=e.clientX;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(x0!==null)c.style.transform='translateX('+(e.clientX-x0)+'px) rotate('+(e.clientX-x0)/20+'deg)'};c.onpointerup=e=>{const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>100)swipe(dx>0);else c.style.transform=''}}
+function swipe(like){const m=S.deck[idx];idx++;send({t:'swipe',movieId:m.id,like,last:idx===S.deck.length})}
+function watched(i){S.watched.push(i);localStorage.watched=JSON.stringify(S.watched);alert('Saved. It will be skipped next time.')}
+render();
+</script></body></html>
